@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción de Rendimiento Académico: Tradicional vs IA</title>
+    <!-- Fuente Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Iconos Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #7c3aed;
+            --accent: #06b6d4;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --text-gray: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --card-bg: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Montserrat', sans-serif;
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(135deg, rgba(37,99,235,0.1) 0%, rgba(124,58,237,0.1) 100%);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 40px;
+            border-radius: 0 0 40px 40px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--text-gray);
+        }
+
+        /* Sections General */
+        section {
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.8s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 30px;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        /* Comparison Cards */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card.traditional { border-top: 4px solid var(--primary); }
+        .card.ai { border-top: 4px solid var(--secondary); }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .traditional .card-icon { color: var(--primary); }
+        .ai .card-icon { color: var(--secondary); }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .feature-list li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list i { color: var(--success); }
+
+        /* Neural Network Visualization */
+        .nn-viz-container {
+            background: #111;
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .layer-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nn-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 300px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .layer {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 15px;
+            height: 100%;
+        }
+
+        .neuron {
+            width: 20px;
+            height: 20px;
+            background: var(--light);
+            border-radius: 50%;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .layer.input .neuron { background: var(--accent); }
+        .layer.hidden .neuron { background: var(--secondary); }
+        .layer.output .neuron { background: var(--success); }
+
+        /* Canvas for connections */
+        #nn-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.3;
+        }
+
+        /* Results Chart */
+        .results-container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .bar-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bar-label {
+            width: 120px;
+            font-weight: bold;
+        }
+
+        .bar-wrapper {
+            flex-grow: 1;
+            background: rgba(255,255,255,0.1);
+            height: 25px;
+            border-radius: 12.5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            width: 0;
+            transition: width 1.5s ease-out;
+        }
+
+        .bar.trad { background: var(--primary); }
+        .bar.ai { background: var(--secondary); }
+
+        /* Interactive Simulator */
+        .simulator {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-gray);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .result-display {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 8px solid var(--text-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .comparison-grid, .sim-grid { grid-template-columns: 1fr; }
+            .nn-diagram { transform: scale(0.8); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <header>
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🎓</div>
+        <h1>Predicción de Notas Académicas</h1>
+        <p class="tagline">Comparativa: Método Heurístico Tradicional vs. Inteligencia Artificial (TensorFlow)</p>
+    </header>
+
+    <!-- PROBLEM & OBJECTIVE -->
+    <section>
+        <h2 class="section-title">El Desafío</h2>
+        <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; text-align: center;">
+            <p style="font-size: 1.1rem; max-width: 800px; margin: 0 auto;">
+                ¿Puede una red neuronal simple predecir la nota final (0-20) de un estudiante mejor que una fórmula matemática fija?
+                Analizamos variables clave: <strong>Horas de estudio</strong>, <strong>Asistencia</strong> y <strong>Cumplimiento de tareas</strong>.
+            </p>
+        </div>
+    </section>
+
+    <!-- COMPARISON -->
+    <section>
+        <h2 class="section-title">Dos Enfoques</h2>
+        <div class="comparison-grid">
+            <!-- Tradicional -->
+            <div class="card traditional">
+                <div class="card-icon">
+                    <i class="ph ph-calculator"></i>
+                </div>
+                <h3 style="text-align: center; color: var(--primary);">Sistema Tradicional</h3>
+                <p style="text-align: center; margin-bottom: 20px; font-size: 0.9rem;">Fórmula estática basada en reglas.</p>
+                <ul class="feature-list">
+                    <li><i class="ph ph-check-circle"></i> Pesos manuales fijos</li>
+                    <li><i class="ph ph-check-circle"></i> Lógica predecible</li>
+                    <li><i class="ph ph-x-circle" style="color:var(--danger)"></i> No aprende de los datos</li>
+                    <li><i class="ph ph-x-circle" style="color:var(--danger)"></i> Rígido ante cambios</li>
+                </ul>
+            </div>
+
+            <!-- Inteligente -->
+            <div class="card ai">
+                <div class="card-icon">
+                    <i class="ph ph-brain"></i>
+                </div>
+                <h3 style="text-align: center; color: var(--secondary);">Sistema IA (TensorFlow)</h3>
+                <p style="text-align: center; margin-bottom: 20px; font-size: 0.9rem;">Red Neuronal Feedforward.</p>
+                <ul class="feature-list">
+                    <li><i class="ph ph-check-circle"></i> Aprende patrones complejos</li>
+                    <li><i class="ph ph-check-circle"></i> Se adapta con el entrenamiento</li>
+                    <li><i class="ph ph-check-circle"></i> Optimización automática (Adam)</li>
+                    <li><i class="ph ph-warning-circle" style="color:orange"></i> Requiere dataset robusto</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- NEURAL NETWORK ARCHITECTURE -->
+    <section>
+        <h2 class="section-title">Arquitectura del Modelo IA</h2>
+        <div class="nn-viz-container">
+            <div class="layer-labels">
+                <span>Entrada (3)</span>
+                <span>Oculta 1 (8)</span>
+                <span>Oculta 2 (4)</span>
+                <span>Salida (1)</span>
+            </div>
+            <canvas id="nn-canvas"></canvas>
+            <div class="nn-diagram" id="nn-diagram">
+                <!-- Layers generated by JS -->
+            </div>
+            <div style="text-align: center; margin-top: 20px; font-size: 0.8rem; color: var(--text-gray);">
+                Visualización conceptual de la topología 3-8-4-1 utilizada en el código Python.
+            </div>
+        </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section>
+        <h2 class="section-title">Resultados (Dataset Prueba)</h2>
+        <div class="results-container">
+            <p style="margin-bottom: 20px; text-align: center;">Comparativa de Error (Menor es mejor)</p>
+            
+            <div class="bar-chart">
+                <!-- MAE -->
+                <div class="bar-group">
+                    <div class="bar-label">MAE Tradicional</div>
+                    <div class="bar-wrapper">
+                        <div class="bar trad" style="width: 70%">1.15</div>
+                    </div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label">MAE IA</div>
+                    <div class="bar-wrapper">
+                        <div class="bar ai" style="width: 65%">1.08</div>
+                    </div>
+                </div>
+                
+                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 10px 0;">
+
+                <!-- RMSE -->
+                <div class="bar-group">
+                    <div class="bar-label">RMSE Tradicional</div>
+                    <div class="bar-wrapper">
+                        <div class="bar trad" style="width: 75%">1.42</div>
+                    </div>
+                </div>
+                <div class="bar-group">
+                    <div class="bar-label">RMSE IA</div>
+                    <div class="bar-wrapper">
+                        <div class="bar ai" style="width: 72%">1.35</div>
+                    </div>
+                </div>
+            </div>
+            <p style="margin-top: 20px; font-size: 0.8rem; text-align: center; color: var(--text-gray);">
+                *Datos simulados basados en el reporte. La IA muestra una leve mejora en la precisión a pesar del dataset pequeño.
+            </p>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE SIMULATOR -->
+    <section>
+        <h2 class="section-title">Simulador en Tiempo Real</h2>
+        <div class="simulator">
+            <div class="sim-grid">
+                <!-- Inputs -->
+                <div>
+                    <h3 style="margin-bottom: 20px;">Ingresa los datos del alumno:</h3>
+                    
+                    <div class="input-group">
+                        <label>Horas de estudio (Semanal)</label>
+                        <input type="number" id="inputHours" value="8" min="0" max="24" oninput="calculate()">
+                        <input type="range" id="rangeHours" min="0" max="24" value="8" step="0.5" style="width:100%; margin-top:5px;" oninput="syncInputs('hours')">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Asistencia (%)</label>
+                        <input type="number" id="inputAttendance" value="85" min="0" max="100" oninput="calculate()">
+                        <input type="range" id="rangeAttendance" min="0" max="100" value="85" style="width:100%; margin-top:5px;" oninput="syncInputs('attendance')">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Tareas Completadas (%)</label>
+                        <input type="number" id="inputTasks" value="70" min="0" max="100" oninput="calculate()">
+                        <input type="range" id="rangeTasks" min="0" max="100" value="70" style="width:100%; margin-top:5px;" oninput="syncInputs('tasks')">
+                    </div>
+                </div>
+
+                <!-- Output -->
+                <div class="result-display">
+                    <span style="color: var(--text-gray); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Nota Predicha</span>
+                    <div class="score-circle" id="scoreCircle">13.5</div>
+                    <div class="status-badge" id="statusBadge">Aprobado</div>
+                    
+                    <div style="margin-top: 20px; font-size: 0.8rem; color: var(--text-gray);">
+                        Cálculo basado en la lógica tradicional:<br>
+                        <em>Examen (basado en horas) + Tareas + Asistencia</em>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer style="text-align: center; padding: 40px; color: var(--text-gray); font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.05);">
+        <p>Desarrollado con HTML5, CSS3 y JavaScript Vanilla.</p>
+        <p>Basado en el estudio: "Comparación de Enfoques Tradicional vs IA con TensorFlow"</p>
+    </footer>
+
+</div>
+
+<script>
+    // --- NEURAL NETWORK VISUALIZATION ---
+    function drawNeuralNetwork() {
+        const diagram = document.getElementById('nn-diagram');
+        const canvas = document.getElementById('nn-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Ajustar canvas al contenedor
+        const container = document.querySelector('.nn-viz-container');
+        canvas.width = container.offsetWidth;
+        canvas.height = 300;
+
+        const layers = [3, 8, 4, 1]; // Arquitectura
+        const layerNames = ['input', 'hidden', 'hidden', 'output'];
+        const neuronPositions = [];
+
+        // 1. Generar HTML de las neuronas
+        diagram.innerHTML = '';
+        layers.forEach((count, layerIndex) => {
+            const layerDiv = document.createElement('div');
+            layerDiv.className = `layer ${layerNames[layerIndex]}`;
+            
+            const layerPositions = [];
+            
+            for(let i=0; i<count; i++) {
+                const neuron = document.createElement('div');
+                neuron.className = 'neuron';
+                layerDiv.appendChild(neuron);
+            }
+            diagram.appendChild(layerDiv);
+        });
+
+        // 2. Calcular posiciones para las líneas (canvas)
+        // Pequeño delay para asegurar que el DOM se renderizó
+        setTimeout(() => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = 'rgba(124, 58, 237, 0.2)'; // Color de las líneas
+            ctx.lineWidth = 1;
+
+            const domLayers = document.querySelectorAll('.layer');
+            const coords = [];
+
+            domLayers.forEach((layer, li) => {
+                const neurons = layer.querySelectorAll('.neuron');
+                const layerCoords = [];
+                neurons.forEach(n => {
+                    const rect = n.getBoundingClientRect();
+                    const containerRect = container.getBoundingClientRect();
+                    layerCoords.push({
+                        x: rect.left - containerRect.left + 10, // centro x
+                        y: rect.top - containerRect.top + 10    // centro y
+                    });
+                });
+                coords.push(layerCoords);
+            });
+
+            // Dibujar líneas
+            for (let i = 0; i < coords.length - 1; i++) {
+                const currentLayer = coords[i];
+                const nextLayer = coords[i + 1];
+
+                currentLayer.forEach(start => {
+                    nextLayer.forEach(end => {
+                        ctx.beginPath();
+                        ctx.moveTo(start.x, start.y);
+                        ctx.bezierCurveTo(
+                            start.x + 50, start.y, 
+                            end.x - 50, end.y, 
+                            end.x, end.y
+                        );
+                        ctx.stroke();
+                    });
+                });
+            }
+        }, 100);
+    }
+
+    // --- CALCULATOR LOGIC ---
+    function syncInputs(type) {
+        if(type === 'hours') document.getElementById('inputHours').value = document.getElementById('rangeHours').value;
+        if(type === 'attendance') document.getElementById('inputAttendance').value = document.getElementById('rangeAttendance').value;
+        if(type === 'tasks') document.getElementById('inputTasks').value = document.getElementById('rangeTasks').value;
+        calculate();
+    }
+
+    function calculate() {
+        // Obtener valores
+        let hours = parseFloat(document.getElementById('inputHours').value) || 0;
+        let attendance = parseFloat(document.getElementById('inputAttendance').value) || 0;
+        let tasks = parseFloat(document.getElementById('inputTasks').value) || 0;
+
+        // Limites visuales (inputs ya tienen min/max pero por seguridad)
+        if(hours < 0) hours = 0;
+        if(attendance > 100) attendance = 100;
+        if(tasks > 100) tasks = 100;
+
+        // --- LÓGICA DEL PYTHON TRADUCIDA ---
+        // def nota_tradicional(horas, asistencia, tareas):
+        //    examen_estimado = min(20.0, 5.0 + 0.6 * horas)
+        //    nota = (0.4 * examen_estimado + 0.3 * (tareas * 20.0 / 100.0) + 0.3 * (asistencia * 20.0 / 100.0))
+        
+        const examenEstimado = Math.min(20.0, 5.0 + 0.6 * hours);
+        
+        // Convertir % a escala 20
+        const notaTareas = (tasks * 20.0) / 100.0;
+        const notaAsistencia = (attendance * 20.0) / 100.0;
+
+        let notaFinal = (0.4 * examenEstimado) + (0.3 * notaTareas) + (0.3 * notaAsistencia);
+        
+        // Clip 0-20
+        if(notaFinal > 20) notaFinal = 20;
+        if(notaFinal < 0) notaFinal = 0;
+
+        // UI Update
+        const circle = document.getElementById('scoreCircle');
+        const badge = document.getElementById('statusBadge');
+        
+        circle.innerText = notaFinal.toFixed(1);
+        
+        // Color dinámico según nota
+        if(notaFinal >= 11) {
+            circle.style.borderColor = 'var(--success)';
+            circle.style.color = 'var(--success)';
+            badge.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
+            badge.style.color = 'var(--success)';
+            badge.innerText = "APRUEBA";
+        } else {
+            circle.style.borderColor = 'var(--danger)';
+            circle.style.color = 'var(--danger)';
+            badge.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+            badge.style.color = 'var(--danger)';
+            badge.innerText = "DESAPRUEBA";
+        }
+    }
+
+    // Inicialización
+    window.addEventListener('resize', drawNeuralNetwork);
+    window.addEventListener('load', () => {
+        drawNeuralNetwork();
+        calculate();
+    });
+
+</script>
+
+</body>
+</html>
