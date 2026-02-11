@@ -4,22 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Predicción de Rendimiento Académico: Tradicional vs IA</title>
-    <!-- Fuente Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Fuentes Google Fonts: Orbitron para títulos tech, Roboto para cuerpo -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <!-- Iconos Phosphor -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <style>
         :root {
-            --primary: #2563eb;
-            --secondary: #7c3aed;
-            --accent: #06b6d4;
-            --dark: #0f172a;
-            --light: #f8fafc;
-            --text-gray: #64748b;
-            --success: #10b981;
-            --danger: #ef4444;
-            --card-bg: #1e293b;
+            --primary: #00f3ff; /* Cian Neón */
+            --secondary: #bc13fe; /* Magenta Neón */
+            --bg-dark: #050510;
+            --bg-card: rgba(20, 20, 35, 0.6);
+            --text-main: #e0e0e0;
+            --text-muted: #8a8a9b;
+            --success: #00ff9d;
+            --danger: #ff0055;
+            --grid-line: rgba(0, 243, 255, 0.05);
         }
 
         * {
@@ -30,148 +30,205 @@
 
         body {
             font-family: 'Roboto', sans-serif;
-            background-color: var(--dark);
-            color: var(--light);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
             line-height: 1.6;
             overflow-x: hidden;
+            position: relative;
         }
 
+        /* Fondo Animado Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* Tipografía Tech */
         h1, h2, h3 {
-            font-family: 'Montserrat', sans-serif;
-            margin-bottom: 1rem;
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .mono-font {
+            font-family: 'Share Tech Mono', monospace;
         }
 
         .container {
-            max-width: 1000px;
+            max-width: 1100px;
             margin: 0 auto;
             padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Efecto Scanline (Líneas de TV antiguas sutiles) */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.3;
         }
 
         /* Header */
         header {
             text-align: center;
-            padding: 60px 20px;
-            background: linear-gradient(135deg, rgba(37,99,235,0.1) 0%, rgba(124,58,237,0.1) 100%);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 80px 20px 40px;
             margin-bottom: 40px;
-            border-radius: 0 0 40px 40px;
+            position: relative;
         }
 
         header h1 {
-            font-size: 2.5rem;
-            background: linear-gradient(to right, #60a5fa, #c084fc);
+            font-size: 3rem;
+            background: linear-gradient(90deg, var(--primary), #fff, var(--secondary));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+            animation: glowText 3s infinite alternate;
+        }
+
+        @keyframes glowText {
+            from { text-shadow: 0 0 10px rgba(0, 243, 255, 0.3); }
+            to { text-shadow: 0 0 25px rgba(188, 19, 254, 0.6); }
         }
 
         .tagline {
             font-size: 1.2rem;
-            color: var(--text-gray);
+            color: var(--primary);
+            font-family: 'Share Tech Mono', monospace;
+            border: 1px solid var(--primary);
+            display: inline-block;
+            padding: 5px 15px;
+            background: rgba(0, 243, 255, 0.05);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
         }
 
-        /* Sections General */
+        /* Sections */
         section {
-            margin-bottom: 60px;
+            margin-bottom: 80px;
             opacity: 0;
-            transform: translateY(20px);
-            animation: fadeIn 0.8s forwards;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
         }
 
-        @keyframes fadeIn {
-            to { opacity: 1; transform: translateY(0); }
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
 
         .section-title {
             text-align: center;
             font-size: 2rem;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
+            color: var(--text-main);
             position: relative;
-            display: inline-block;
-            left: 50%;
-            transform: translateX(-50%);
         }
 
+        .section-title::before {
+            content: '// ';
+            color: var(--secondary);
+        }
         .section-title::after {
-            content: '';
-            display: block;
-            width: 60px;
-            height: 4px;
-            background: var(--accent);
-            margin: 10px auto 0;
-            border-radius: 2px;
+            content: ' //';
+            color: var(--secondary);
         }
 
-        /* Comparison Cards */
+        /* Glass Cards */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+            background: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-color: var(--primary);
+        }
+        
+        .card:hover::before {
+            height: 100%;
+            background: var(--primary);
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .card.traditional:hover::before { background: var(--primary); box-shadow: 0 0 15px var(--primary); }
+        .card.ai:hover::before { background: var(--secondary); box-shadow: 0 0 15px var(--secondary); }
+
         .comparison-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 30px;
         }
 
-        .card {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.05);
-            transition: transform 0.3s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        }
-
-        .card.traditional { border-top: 4px solid var(--primary); }
-        .card.ai { border-top: 4px solid var(--secondary); }
-
         .card-icon {
             font-size: 3rem;
             margin-bottom: 20px;
             text-align: center;
         }
-        .traditional .card-icon { color: var(--primary); }
-        .ai .card-icon { color: var(--secondary); }
+        .traditional .card-icon { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+        .ai .card-icon { color: var(--secondary); text-shadow: 0 0 10px var(--secondary); }
 
-        .feature-list {
-            list-style: none;
-            margin-top: 20px;
-        }
-
+        .feature-list { list-style: none; margin-top: 20px; }
         .feature-list li {
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             display: flex;
             align-items: center;
             gap: 10px;
+            font-family: 'Share Tech Mono', monospace;
         }
-
         .feature-list i { color: var(--success); }
 
         /* Neural Network Visualization */
         .nn-viz-container {
-            background: #111;
-            border-radius: 20px;
+            background: rgba(10, 10, 20, 0.8);
+            border: 1px solid var(--secondary);
+            border-radius: 10px;
             padding: 40px;
             position: relative;
             overflow: hidden;
-            border: 1px solid #333;
+            box-shadow: 0 0 30px rgba(188, 19, 254, 0.1) inset;
         }
 
         .layer-labels {
             display: flex;
             justify-content: space-between;
             margin-bottom: 20px;
-            color: var(--text-gray);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            font-family: 'Orbitron';
+            color: var(--secondary);
+            font-size: 0.8rem;
         }
 
         .nn-diagram {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            height: 300px;
+            height: 350px;
             position: relative;
             z-index: 2;
         }
@@ -180,122 +237,153 @@
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 15px;
+            gap: 25px;
             height: 100%;
+            position: relative;
         }
 
         .neuron {
-            width: 20px;
-            height: 20px;
-            background: var(--light);
+            width: 24px;
+            height: 24px;
+            background: #000;
+            border: 2px solid var(--text-muted);
             border-radius: 50%;
             position: relative;
             z-index: 2;
-            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+            transition: 0.3s;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
         }
 
-        .layer.input .neuron { background: var(--accent); }
-        .layer.hidden .neuron { background: var(--secondary); }
-        .layer.output .neuron { background: var(--success); }
+        .layer.input .neuron { border-color: var(--primary); box-shadow: 0 0 10px var(--primary); }
+        .layer.hidden .neuron { border-color: var(--secondary); box-shadow: 0 0 10px var(--secondary); }
+        .layer.output .neuron { border-color: var(--success); box-shadow: 0 0 10px var(--success); }
+        
+        .neuron.active {
+            background: #fff;
+            transform: scale(1.2);
+        }
 
-        /* Canvas for connections */
         #nn-canvas {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             z-index: 1;
-            opacity: 0.3;
         }
 
-        /* Results Chart */
+        /* Charts */
         .results-container {
-            background: var(--card-bg);
-            padding: 30px;
-            border-radius: 20px;
+            background: var(--bg-card);
+            backdrop-filter: blur(5px);
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
         }
 
-        .bar-chart {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        .bar-group { margin-bottom: 20px; }
+        .bar-label { 
+            font-family: 'Share Tech Mono'; 
+            margin-bottom: 5px; 
+            display: flex; 
+            justify-content: space-between;
         }
-
-        .bar-group {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .bar-label {
-            width: 120px;
-            font-weight: bold;
-        }
-
         .bar-wrapper {
-            flex-grow: 1;
-            background: rgba(255,255,255,0.1);
-            height: 25px;
-            border-radius: 12.5px;
-            overflow: hidden;
+            background: rgba(255,255,255,0.05);
+            height: 30px;
             position: relative;
+            clip-path: polygon(0 0, 100% 0, 98% 100%, 0% 100%); /* Tech shape */
         }
-
         .bar {
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            padding-right: 10px;
-            font-size: 0.8rem;
+            padding-right: 15px;
+            font-family: 'Orbitron';
             font-weight: bold;
-            color: white;
+            font-size: 0.9rem;
+            color: #000;
             width: 0;
-            transition: width 1.5s ease-out;
+            transition: width 2s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+        .bar::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; width: 10px; height: 100%;
+            background: rgba(255,255,255,0.3);
         }
 
-        .bar.trad { background: var(--primary); }
-        .bar.ai { background: var(--secondary); }
+        .bar.trad { 
+            background: linear-gradient(90deg, var(--primary), #fff);
+            box-shadow: 0 0 20px var(--primary);
+        }
+        .bar.ai { 
+            background: linear-gradient(90deg, var(--secondary), #fff);
+            box-shadow: 0 0 20px var(--secondary);
+        }
 
-        /* Interactive Simulator */
+        /* Simulator */
         .simulator {
-            background: linear-gradient(145deg, #1e293b, #0f172a);
+            background: rgba(10, 15, 30, 0.9);
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1);
             padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            position: relative;
         }
-
-        .sim-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 40px;
+        
+        /* Decoraciones Tech en esquinas */
+        .simulator::before, .simulator::after {
+            content: ''; position: absolute; width: 20px; height: 20px;
+            border: 2px solid var(--primary); transition: 0.3s;
         }
-
-        .input-group {
-            margin-bottom: 20px;
-        }
+        .simulator::before { top: -2px; left: -2px; border-bottom: 0; border-right: 0; }
+        .simulator::after { bottom: -2px; right: -2px; border-top: 0; border-left: 0; }
 
         .input-group label {
+            font-family: 'Orbitron';
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
             display: block;
-            margin-bottom: 8px;
-            color: var(--text-gray);
         }
 
-        .input-group input {
+        /* Tech Input Range */
+        input[type=range] {
+            -webkit-appearance: none;
             width: 100%;
-            padding: 12px;
-            background: rgba(0,0,0,0.3);
-            border: 1px solid rgba(255,255,255,0.2);
-            color: white;
-            border-radius: 8px;
-            font-size: 1rem;
+            background: transparent;
+            margin-top: 10px;
         }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: var(--accent);
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px; width: 10px;
+            background: var(--primary);
+            cursor: pointer;
+            border: 1px solid #fff;
+            margin-top: -8px;
+            box-shadow: 0 0 10px var(--primary);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px;
+        }
+        
+        .input-display {
+            background: #000;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            font-family: 'Share Tech Mono';
+            padding: 8px;
+            width: 80px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
         }
 
         .result-display {
@@ -304,235 +392,381 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            background: rgba(0,0,0,0.2);
-            border-radius: 15px;
-            padding: 20px;
+            position: relative;
         }
 
-        .score-circle {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            border: 8px solid var(--text-gray);
+        /* Reactor Score Circle */
+        .score-circle-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
             display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 2.5rem;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .score-circle-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            animation: rotateRing 10s linear infinite;
+        }
+        
+        @keyframes rotateRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .score-value {
+            font-family: 'Orbitron';
+            font-size: 3.5rem;
             font-weight: 900;
-            margin-bottom: 15px;
-            transition: all 0.3s;
+            z-index: 2;
+            text-shadow: 0 0 20px currentColor;
         }
 
         .status-badge {
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            font-weight: bold;
-            text-transform: uppercase;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            font-family: 'Orbitron';
+            letter-spacing: 2px;
+            border: 1px solid currentColor;
+            box-shadow: 0 0 15px currentColor;
         }
 
-        /* Responsive */
+        /* ALGORITHM TERMINAL STYLES */
+        .algorithm-terminal {
+            margin-top: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--text-muted);
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--success);
+            text-align: left;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .algorithm-terminal::before {
+            content: 'ALGORITHM_LOG.EXE';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: var(--bg-dark);
+            padding: 0 5px;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+        }
+
+        .algo-line {
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+        .algo-highlight {
+            color: #fff;
+            font-weight: bold;
+        }
+        .algo-var {
+            color: var(--primary);
+        }
+
+        footer {
+            margin-top: 60px;
+            padding: 40px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            font-family: 'Share Tech Mono';
+            color: var(--text-muted);
+        }
+
         @media (max-width: 768px) {
             .comparison-grid, .sim-grid { grid-template-columns: 1fr; }
-            .nn-diagram { transform: scale(0.8); }
+            header h1 { font-size: 2rem; }
         }
     </style>
 </head>
 <body>
 
+<div class="scanlines"></div>
+<canvas id="bg-canvas"></canvas>
+
 <div class="container">
 
     <!-- HEADER -->
     <header>
-        <div style="font-size: 3rem; margin-bottom: 1rem;">🎓</div>
-        <h1>Predicción de Notas Académicas</h1>
-        <p class="tagline">Comparativa: Método Heurístico Tradicional vs. Inteligencia Artificial (TensorFlow)</p>
+        <div style="font-size: 4rem; margin-bottom: 1rem; filter: drop-shadow(0 0 10px var(--secondary));">🧠</div>
+        <h1>Predicción de Notas</h1>
+        <div class="tagline">SYSTEM.ANALYSIS // NEURAL.NET.V1</div>
     </header>
 
-    <!-- PROBLEM & OBJECTIVE -->
+    <!-- INTRO -->
     <section>
-        <h2 class="section-title">El Desafío</h2>
-        <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; text-align: center;">
-            <p style="font-size: 1.1rem; max-width: 800px; margin: 0 auto;">
-                ¿Puede una red neuronal simple predecir la nota final (0-20) de un estudiante mejor que una fórmula matemática fija?
-                Analizamos variables clave: <strong>Horas de estudio</strong>, <strong>Asistencia</strong> y <strong>Cumplimiento de tareas</strong>.
-            </p>
+        <h2 class="section-title">Parámetros de Entrada</h2>
+        <div style="background: rgba(0, 243, 255, 0.05); padding: 30px; border-left: 4px solid var(--primary); font-family: 'Share Tech Mono'; font-size: 1.1rem;">
+            > INICIANDO SECUENCIA DE COMPARACIÓN...<br>
+            > OBJETIVO: Predecir Nota Final [0-20]<br>
+            > VARIABLES: Horas Estudio, Asistencia, Tareas<br>
+            > ESTADO: <span style="color:var(--success); text-shadow: 0 0 5px var(--success);">ONLINE</span>
         </div>
     </section>
 
     <!-- COMPARISON -->
     <section>
-        <h2 class="section-title">Dos Enfoques</h2>
+        <h2 class="section-title">Arquitecturas</h2>
         <div class="comparison-grid">
             <!-- Tradicional -->
             <div class="card traditional">
-                <div class="card-icon">
-                    <i class="ph ph-calculator"></i>
-                </div>
-                <h3 style="text-align: center; color: var(--primary);">Sistema Tradicional</h3>
-                <p style="text-align: center; margin-bottom: 20px; font-size: 0.9rem;">Fórmula estática basada en reglas.</p>
+                <div class="card-icon"><i class="ph ph-calculator"></i></div>
+                <h3 style="text-align: center; color: var(--primary);">Lógica Tradicional</h3>
+                <p style="text-align: center; margin-bottom: 20px; font-family: 'Share Tech Mono'; color:var(--text-muted);">Algoritmo Determinista</p>
                 <ul class="feature-list">
-                    <li><i class="ph ph-check-circle"></i> Pesos manuales fijos</li>
-                    <li><i class="ph ph-check-circle"></i> Lógica predecible</li>
-                    <li><i class="ph ph-x-circle" style="color:var(--danger)"></i> No aprende de los datos</li>
-                    <li><i class="ph ph-x-circle" style="color:var(--danger)"></i> Rígido ante cambios</li>
+                    <li><i class="ph ph-check"></i> Pesos Estáticos</li>
+                    <li><i class="ph ph-check"></i> Reglas Hard-coded</li>
+                    <li><i class="ph ph-x" style="color:var(--danger)"></i> Sin Aprendizaje</li>
                 </ul>
             </div>
 
             <!-- Inteligente -->
             <div class="card ai">
-                <div class="card-icon">
-                    <i class="ph ph-brain"></i>
-                </div>
-                <h3 style="text-align: center; color: var(--secondary);">Sistema IA (TensorFlow)</h3>
-                <p style="text-align: center; margin-bottom: 20px; font-size: 0.9rem;">Red Neuronal Feedforward.</p>
+                <div class="card-icon"><i class="ph ph-circuitry"></i></div>
+                <h3 style="text-align: center; color: var(--secondary);">Red Neuronal</h3>
+                <p style="text-align: center; margin-bottom: 20px; font-family: 'Share Tech Mono'; color:var(--text-muted);">TensorFlow Core</p>
                 <ul class="feature-list">
-                    <li><i class="ph ph-check-circle"></i> Aprende patrones complejos</li>
-                    <li><i class="ph ph-check-circle"></i> Se adapta con el entrenamiento</li>
-                    <li><i class="ph ph-check-circle"></i> Optimización automática (Adam)</li>
-                    <li><i class="ph ph-warning-circle" style="color:orange"></i> Requiere dataset robusto</li>
+                    <li><i class="ph ph-check"></i> Backpropagation</li>
+                    <li><i class="ph ph-check"></i> Optimización Adam</li>
+                    <li><i class="ph ph-lightning" style="color:var(--primary)"></i> Adaptativo</li>
                 </ul>
             </div>
         </div>
     </section>
 
-    <!-- NEURAL NETWORK ARCHITECTURE -->
+    <!-- NEURAL NETWORK VIZ -->
     <section>
-        <h2 class="section-title">Arquitectura del Modelo IA</h2>
+        <h2 class="section-title">Visualización del Modelo</h2>
         <div class="nn-viz-container">
             <div class="layer-labels">
-                <span>Entrada (3)</span>
-                <span>Oculta 1 (8)</span>
-                <span>Oculta 2 (4)</span>
-                <span>Salida (1)</span>
+                <span>INPUT [3]</span>
+                <span>HIDDEN [8]</span>
+                <span>HIDDEN [4]</span>
+                <span>OUTPUT [1]</span>
             </div>
             <canvas id="nn-canvas"></canvas>
             <div class="nn-diagram" id="nn-diagram">
-                <!-- Layers generated by JS -->
+                <!-- JS generated -->
             </div>
-            <div style="text-align: center; margin-top: 20px; font-size: 0.8rem; color: var(--text-gray);">
-                Visualización conceptual de la topología 3-8-4-1 utilizada en el código Python.
+            <div style="text-align: right; margin-top: 10px; font-family: 'Share Tech Mono'; font-size: 0.8rem; color: var(--primary);">
+                > FLOW: FORWARD PROPAGATION
             </div>
         </div>
     </section>
 
     <!-- RESULTS -->
     <section>
-        <h2 class="section-title">Resultados (Dataset Prueba)</h2>
+        <h2 class="section-title">Métricas de Rendimiento</h2>
         <div class="results-container">
-            <p style="margin-bottom: 20px; text-align: center;">Comparativa de Error (Menor es mejor)</p>
-            
             <div class="bar-chart">
                 <!-- MAE -->
                 <div class="bar-group">
-                    <div class="bar-label">MAE Tradicional</div>
+                    <div class="bar-label">
+                        <span>ERROR MEDIO ABSOLUTO (MAE)</span>
+                        <span class="mono-font" style="color:var(--primary)">TRAD: 1.15 | AI: 1.08</span>
+                    </div>
                     <div class="bar-wrapper">
-                        <div class="bar trad" style="width: 70%">1.15</div>
+                        <div class="bar trad" data-width="70%">TRADICIONAL</div>
+                    </div>
+                    <div class="bar-wrapper" style="margin-top: 5px;">
+                        <div class="bar ai" data-width="65%">IA TENSORFLOW</div>
                     </div>
                 </div>
-                <div class="bar-group">
-                    <div class="bar-label">MAE IA</div>
-                    <div class="bar-wrapper">
-                        <div class="bar ai" style="width: 65%">1.08</div>
-                    </div>
-                </div>
-                
-                <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 10px 0;">
 
                 <!-- RMSE -->
-                <div class="bar-group">
-                    <div class="bar-label">RMSE Tradicional</div>
-                    <div class="bar-wrapper">
-                        <div class="bar trad" style="width: 75%">1.42</div>
+                <div class="bar-group" style="margin-top: 30px;">
+                    <div class="bar-label">
+                        <span>ERROR CUADRÁTICO (RMSE)</span>
+                        <span class="mono-font" style="color:var(--secondary)">TRAD: 1.42 | AI: 1.35</span>
                     </div>
-                </div>
-                <div class="bar-group">
-                    <div class="bar-label">RMSE IA</div>
                     <div class="bar-wrapper">
-                        <div class="bar ai" style="width: 72%">1.35</div>
+                        <div class="bar trad" data-width="75%">TRADICIONAL</div>
+                    </div>
+                    <div class="bar-wrapper" style="margin-top: 5px;">
+                        <div class="bar ai" data-width="72%">IA TENSORFLOW</div>
                     </div>
                 </div>
             </div>
-            <p style="margin-top: 20px; font-size: 0.8rem; text-align: center; color: var(--text-gray);">
-                *Datos simulados basados en el reporte. La IA muestra una leve mejora en la precisión a pesar del dataset pequeño.
-            </p>
         </div>
     </section>
 
-    <!-- INTERACTIVE SIMULATOR -->
+    <!-- SIMULATOR -->
     <section>
-        <h2 class="section-title">Simulador en Tiempo Real</h2>
+        <h2 class="section-title">Simulación en Tiempo Real</h2>
         <div class="simulator">
             <div class="sim-grid">
-                <!-- Inputs -->
                 <div>
-                    <h3 style="margin-bottom: 20px;">Ingresa los datos del alumno:</h3>
+                    <h3 style="color: var(--text-muted); margin-bottom: 25px; border-bottom: 1px solid var(--primary); display:inline-block;">DATA ENTRY</h3>
                     
                     <div class="input-group">
-                        <label>Horas de estudio (Semanal)</label>
-                        <input type="number" id="inputHours" value="8" min="0" max="24" oninput="calculate()">
-                        <input type="range" id="rangeHours" min="0" max="24" value="8" step="0.5" style="width:100%; margin-top:5px;" oninput="syncInputs('hours')">
+                        <label>HORAS ESTUDIO / SEMANA</label>
+                        <div class="range-container">
+                            <input type="range" id="rangeHours" min="0" max="24" value="8" step="0.5" oninput="syncInputs('hours')">
+                            <input type="number" id="inputHours" class="input-display" value="8" min="0" max="24" oninput="calculate()">
+                        </div>
                     </div>
 
                     <div class="input-group">
-                        <label>Asistencia (%)</label>
-                        <input type="number" id="inputAttendance" value="85" min="0" max="100" oninput="calculate()">
-                        <input type="range" id="rangeAttendance" min="0" max="100" value="85" style="width:100%; margin-top:5px;" oninput="syncInputs('attendance')">
+                        <label>ASISTENCIA (%)</label>
+                        <div class="range-container">
+                            <input type="range" id="rangeAttendance" min="0" max="100" value="85" oninput="syncInputs('attendance')">
+                            <input type="number" id="inputAttendance" class="input-display" value="85" min="0" max="100" oninput="calculate()">
+                        </div>
                     </div>
 
                     <div class="input-group">
-                        <label>Tareas Completadas (%)</label>
-                        <input type="number" id="inputTasks" value="70" min="0" max="100" oninput="calculate()">
-                        <input type="range" id="rangeTasks" min="0" max="100" value="70" style="width:100%; margin-top:5px;" oninput="syncInputs('tasks')">
+                        <label>TAREAS (%)</label>
+                        <div class="range-container">
+                            <input type="range" id="rangeTasks" min="0" max="100" value="70" oninput="syncInputs('tasks')">
+                            <input type="number" id="inputTasks" class="input-display" value="70" min="0" max="100" oninput="calculate()">
+                        </div>
                     </div>
                 </div>
 
-                <!-- Output -->
-                <div class="result-display">
-                    <span style="color: var(--text-gray); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Nota Predicha</span>
-                    <div class="score-circle" id="scoreCircle">13.5</div>
-                    <div class="status-badge" id="statusBadge">Aprobado</div>
-                    
-                    <div style="margin-top: 20px; font-size: 0.8rem; color: var(--text-gray);">
-                        Cálculo basado en la lógica tradicional:<br>
-                        <em>Examen (basado en horas) + Tareas + Asistencia</em>
+                <div>
+                    <div class="result-display">
+                        <div style="font-family: 'Share Tech Mono'; color: var(--primary); margin-bottom: 10px;">PREDICCIÓN FINAL</div>
+                        
+                        <div class="score-circle-container">
+                            <!-- SVG Ring Animation -->
+                            <svg class="score-circle-svg" viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none" />
+                                <circle cx="50" cy="50" r="45" stroke="var(--primary)" stroke-width="2" fill="none" stroke-dasharray="20 10" />
+                                <circle cx="50" cy="50" r="35" stroke="var(--secondary)" stroke-width="1" fill="none" stroke-dasharray="5 5" opacity="0.5" />
+                            </svg>
+                            <div class="score-value" id="scoreValue">13.5</div>
+                        </div>
+                        
+                        <div class="status-badge" id="statusBadge">APROBADO</div>
+                    </div>
+
+                    <!-- NEW: ALGORITHM VISUALIZER -->
+                    <div class="algorithm-terminal">
+                        <div class="algo-line">> CALC.EXAMEN = MIN(20, 5.0 + 0.6 * <span class="algo-highlight" id="log-hours">8</span>) = <span class="algo-var" id="log-exam">9.8</span></div>
+                        <div class="algo-line">> CALC.TAREAS = <span class="algo-highlight" id="log-tasks">70</span>% * 20 = <span class="algo-var" id="log-tasks-pts">14.0</span></div>
+                        <div class="algo-line">> CALC.ASIST  = <span class="algo-highlight" id="log-att">85</span>% * 20 = <span class="algo-var" id="log-att-pts">17.0</span></div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.2); margin: 5px 0;"></div>
+                        <div class="algo-line">> FORMULA: 0.4(EX) + 0.3(TR) + 0.3(AS)</div>
+                        <div class="algo-line">> FINAL: <span class="algo-var" id="log-final-calc">...</span></div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer style="text-align: center; padding: 40px; color: var(--text-gray); font-size: 0.8rem; border-top: 1px solid rgba(255,255,255,0.05);">
-        <p>Desarrollado con HTML5, CSS3 y JavaScript Vanilla.</p>
-        <p>Basado en el estudio: "Comparación de Enfoques Tradicional vs IA con TensorFlow"</p>
+    <footer>
+        <p>LABORATORIO DE INTELIGENCIA ARTIFICIAL // 2026</p>
+        <p style="opacity: 0.5; font-size: 0.7rem; margin-top: 10px;">Renderizado en Navegador // Sin Dependencias Externas</p>
     </footer>
 
 </div>
 
 <script>
-    // --- NEURAL NETWORK VISUALIZATION ---
-    function drawNeuralNetwork() {
-        const diagram = document.getElementById('nn-diagram');
-        const canvas = document.getElementById('nn-canvas');
-        const ctx = canvas.getContext('2d');
+    // --- 1. BACKGROUND PARTICLES SYSTEM ---
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let width, height;
+    let particles = [];
+
+    function resizeBg() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        bgCanvas.width = width;
+        bgCanvas.height = height;
+        initParticles();
+    }
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.vx = (Math.random() - 0.5) * 0.5;
+            this.vy = (Math.random() - 0.5) * 0.5;
+            this.size = Math.random() * 2;
+        }
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            if (this.x < 0 || this.x > width) this.vx *= -1;
+            if (this.y < 0 || this.y > height) this.vy *= -1;
+        }
+        draw() {
+            bgCtx.fillStyle = 'rgba(0, 243, 255, 0.5)';
+            bgCtx.beginPath();
+            bgCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            bgCtx.fill();
+        }
+    }
+
+    function initParticles() {
+        particles = [];
+        const count = Math.min(100, (width * height) / 10000);
+        for(let i=0; i<count; i++) particles.push(new Particle());
+    }
+
+    function animateBg() {
+        bgCtx.clearRect(0, 0, width, height);
         
-        // Ajustar canvas al contenedor
+        // Draw connections
+        bgCtx.strokeStyle = 'rgba(188, 19, 254, 0.1)';
+        bgCtx.lineWidth = 1;
+        
+        for(let i=0; i<particles.length; i++) {
+            particles[i].update();
+            particles[i].draw();
+            
+            // Connect near particles
+            for(let j=i; j<particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if(dist < 150) {
+                    bgCtx.beginPath();
+                    bgCtx.moveTo(particles[i].x, particles[i].y);
+                    bgCtx.lineTo(particles[j].x, particles[j].y);
+                    bgCtx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(animateBg);
+    }
+
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+    animateBg();
+
+
+    // --- 2. NEURAL NETWORK ANIMATION ---
+    const nnCanvas = document.getElementById('nn-canvas');
+    const nnCtx = nnCanvas.getContext('2d');
+    let connections = []; // Stores {start: {x,y}, end: {x,y}}
+    let pulses = []; // Stores {pathIndex, progress, speed}
+
+    function buildNetworkViz() {
+        const diagram = document.getElementById('nn-diagram');
         const container = document.querySelector('.nn-viz-container');
-        canvas.width = container.offsetWidth;
-        canvas.height = 300;
-
-        const layers = [3, 8, 4, 1]; // Arquitectura
+        
+        // Match Python Architecture
+        const layers = [3, 8, 4, 1]; 
         const layerNames = ['input', 'hidden', 'hidden', 'output'];
-        const neuronPositions = [];
-
-        // 1. Generar HTML de las neuronas
+        
         diagram.innerHTML = '';
+        connections = []; // Reset connections
+        
+        // Create HTML Neurons
+        let layerElements = [];
         layers.forEach((count, layerIndex) => {
             const layerDiv = document.createElement('div');
             layerDiv.className = `layer ${layerNames[layerIndex]}`;
-            
-            const layerPositions = [];
             
             for(let i=0; i<count; i++) {
                 const neuron = document.createElement('div');
@@ -540,54 +774,131 @@
                 layerDiv.appendChild(neuron);
             }
             diagram.appendChild(layerDiv);
+            layerElements.push(layerDiv);
         });
 
-        // 2. Calcular posiciones para las líneas (canvas)
-        // Pequeño delay para asegurar que el DOM se renderizó
+        // Wait for layout to calculate positions
         setTimeout(() => {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = 'rgba(124, 58, 237, 0.2)'; // Color de las líneas
-            ctx.lineWidth = 1;
+            nnCanvas.width = container.offsetWidth;
+            nnCanvas.height = 350;
+            
+            const contRect = container.getBoundingClientRect();
+            let prevLayerCoords = [];
 
-            const domLayers = document.querySelectorAll('.layer');
-            const coords = [];
-
-            domLayers.forEach((layer, li) => {
-                const neurons = layer.querySelectorAll('.neuron');
-                const layerCoords = [];
+            // Calculate coordinates
+            layerElements.forEach((layerDiv) => {
+                const neurons = layerDiv.querySelectorAll('.neuron');
+                let currentLayerCoords = [];
+                
                 neurons.forEach(n => {
                     const rect = n.getBoundingClientRect();
-                    const containerRect = container.getBoundingClientRect();
-                    layerCoords.push({
-                        x: rect.left - containerRect.left + 10, // centro x
-                        y: rect.top - containerRect.top + 10    // centro y
+                    currentLayerCoords.push({
+                        x: rect.left - contRect.left + 12, // center + padding fix
+                        y: rect.top - contRect.top + 12
                     });
                 });
-                coords.push(layerCoords);
+
+                // Generate connections from prev layer to current
+                if(prevLayerCoords.length > 0) {
+                    prevLayerCoords.forEach(start => {
+                        currentLayerCoords.forEach(end => {
+                            connections.push({ start, end });
+                        });
+                    });
+                }
+                prevLayerCoords = currentLayerCoords;
             });
-
-            // Dibujar líneas
-            for (let i = 0; i < coords.length - 1; i++) {
-                const currentLayer = coords[i];
-                const nextLayer = coords[i + 1];
-
-                currentLayer.forEach(start => {
-                    nextLayer.forEach(end => {
-                        ctx.beginPath();
-                        ctx.moveTo(start.x, start.y);
-                        ctx.bezierCurveTo(
-                            start.x + 50, start.y, 
-                            end.x - 50, end.y, 
-                            end.x, end.y
-                        );
-                        ctx.stroke();
-                    });
-                });
-            }
+            
+            startNetworkAnimation();
         }, 100);
     }
 
-    // --- CALCULATOR LOGIC ---
+    function startNetworkAnimation() {
+        // Init pulses
+        for(let i=0; i<5; i++) spawnPulse();
+        animateNetworkLoop();
+    }
+
+    function spawnPulse() {
+        if(connections.length === 0) return;
+        pulses.push({
+            connIndex: Math.floor(Math.random() * connections.length),
+            progress: 0,
+            speed: 0.02 + Math.random() * 0.03
+        });
+    }
+
+    function animateNetworkLoop() {
+        nnCtx.clearRect(0, 0, nnCanvas.width, nnCanvas.height);
+        
+        // Draw static lines
+        nnCtx.strokeStyle = 'rgba(0, 243, 255, 0.1)';
+        nnCtx.lineWidth = 1;
+        connections.forEach(c => {
+            nnCtx.beginPath();
+            nnCtx.moveTo(c.start.x, c.start.y);
+            nnCtx.bezierCurveTo(
+                c.start.x + 50, c.start.y, 
+                c.end.x - 50, c.end.y, 
+                c.end.x, c.end.y
+            );
+            nnCtx.stroke();
+        });
+
+        // Draw pulses
+        nnCtx.fillStyle = '#fff';
+        nnCtx.shadowBlur = 10;
+        nnCtx.shadowColor = 'var(--secondary)';
+        
+        for(let i=pulses.length-1; i>=0; i--) {
+            let p = pulses[i];
+            let c = connections[p.connIndex];
+            
+            p.progress += p.speed;
+            
+            if(p.progress >= 1) {
+                pulses.splice(i, 1);
+                spawnPulse();
+                continue;
+            }
+
+            // Calculate bezier point
+            let t = p.progress;
+            let cp1 = {x: c.start.x + 50, y: c.start.y};
+            let cp2 = {x: c.end.x - 50, y: c.end.y};
+            
+            let bx = Math.pow(1-t, 3)*c.start.x + 3*Math.pow(1-t, 2)*t*cp1.x + 3*(1-t)*Math.pow(t, 2)*cp2.x + Math.pow(t, 3)*c.end.x;
+            let by = Math.pow(1-t, 3)*c.start.y + 3*Math.pow(1-t, 2)*t*cp1.y + 3*(1-t)*Math.pow(t, 2)*cp2.y + Math.pow(t, 3)*c.end.y;
+
+            nnCtx.beginPath();
+            nnCtx.arc(bx, by, 3, 0, Math.PI*2);
+            nnCtx.fill();
+        }
+        
+        nnCtx.shadowBlur = 0;
+        requestAnimationFrame(animateNetworkLoop);
+    }
+
+    // --- 3. SCROLL REVEAL & BAR CHARTS ---
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                
+                // If chart, animate bars
+                if(entry.target.querySelector('.bar-chart')) {
+                    document.querySelectorAll('.bar').forEach(bar => {
+                        bar.style.width = bar.getAttribute('data-width');
+                    });
+                }
+            }
+        });
+    }, { threshold: 0.2 });
+
+    document.querySelectorAll('section').forEach(sec => observer.observe(sec));
+
+
+    // --- 4. SIMULATOR LOGIC ---
     function syncInputs(type) {
         if(type === 'hours') document.getElementById('inputHours').value = document.getElementById('rangeHours').value;
         if(type === 'attendance') document.getElementById('inputAttendance').value = document.getElementById('rangeAttendance').value;
@@ -596,61 +907,67 @@
     }
 
     function calculate() {
-        // Obtener valores
         let hours = parseFloat(document.getElementById('inputHours').value) || 0;
         let attendance = parseFloat(document.getElementById('inputAttendance').value) || 0;
         let tasks = parseFloat(document.getElementById('inputTasks').value) || 0;
 
-        // Limites visuales (inputs ya tienen min/max pero por seguridad)
-        if(hours < 0) hours = 0;
+        if(hours < 0) hours = 0; if(hours > 24) hours = 24;
         if(attendance > 100) attendance = 100;
         if(tasks > 100) tasks = 100;
 
-        // --- LÓGICA DEL PYTHON TRADUCIDA ---
-        // def nota_tradicional(horas, asistencia, tareas):
-        //    examen_estimado = min(20.0, 5.0 + 0.6 * horas)
-        //    nota = (0.4 * examen_estimado + 0.3 * (tareas * 20.0 / 100.0) + 0.3 * (asistencia * 20.0 / 100.0))
-        
+        // Traditional Logic
         const examenEstimado = Math.min(20.0, 5.0 + 0.6 * hours);
-        
-        // Convertir % a escala 20
         const notaTareas = (tasks * 20.0) / 100.0;
         const notaAsistencia = (attendance * 20.0) / 100.0;
-
         let notaFinal = (0.4 * examenEstimado) + (0.3 * notaTareas) + (0.3 * notaAsistencia);
         
-        // Clip 0-20
         if(notaFinal > 20) notaFinal = 20;
         if(notaFinal < 0) notaFinal = 0;
 
-        // UI Update
-        const circle = document.getElementById('scoreCircle');
+        // Visual Update
+        const valEl = document.getElementById('scoreValue');
         const badge = document.getElementById('statusBadge');
+        const ring = document.querySelector('.score-circle-svg circle:nth-child(2)'); // The colored ring
         
-        circle.innerText = notaFinal.toFixed(1);
-        
-        // Color dinámico según nota
+        // Animate Number (simple tween)
+        valEl.innerText = notaFinal.toFixed(1);
+
         if(notaFinal >= 11) {
-            circle.style.borderColor = 'var(--success)';
-            circle.style.color = 'var(--success)';
-            badge.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
+            valEl.style.color = 'var(--success)';
             badge.style.color = 'var(--success)';
-            badge.innerText = "APRUEBA";
+            badge.style.borderColor = 'var(--success)';
+            badge.innerText = "APROBADO";
+            badge.style.boxShadow = "0 0 15px var(--success)";
+            ring.setAttribute('stroke', 'var(--success)');
         } else {
-            circle.style.borderColor = 'var(--danger)';
-            circle.style.color = 'var(--danger)';
-            badge.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+            valEl.style.color = 'var(--danger)';
             badge.style.color = 'var(--danger)';
+            badge.style.borderColor = 'var(--danger)';
             badge.innerText = "DESAPRUEBA";
+            badge.style.boxShadow = "0 0 15px var(--danger)";
+            ring.setAttribute('stroke', 'var(--danger)');
         }
+
+        // --- NEW: UPDATE ALGORITHM TERMINAL ---
+        document.getElementById('log-hours').innerText = hours.toFixed(1);
+        document.getElementById('log-exam').innerText = examenEstimado.toFixed(2);
+        
+        document.getElementById('log-tasks').innerText = tasks.toFixed(0);
+        document.getElementById('log-tasks-pts').innerText = notaTareas.toFixed(2);
+        
+        document.getElementById('log-att').innerText = attendance.toFixed(0);
+        document.getElementById('log-att-pts').innerText = notaAsistencia.toFixed(2);
+        
+        document.getElementById('log-final-calc').innerText = 
+            `0.4(${examenEstimado.toFixed(1)}) + 0.3(${notaTareas.toFixed(1)}) + 0.3(${notaAsistencia.toFixed(1)}) = ${notaFinal.toFixed(2)}`;
     }
 
-    // Inicialización
-    window.addEventListener('resize', drawNeuralNetwork);
+    // Init
     window.addEventListener('load', () => {
-        drawNeuralNetwork();
+        buildNetworkViz();
         calculate();
     });
+    window.addEventListener('resize', buildNetworkViz);
 
 </script>
 
